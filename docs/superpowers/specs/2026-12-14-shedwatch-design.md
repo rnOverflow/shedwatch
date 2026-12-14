@@ -62,7 +62,7 @@ as many slots as play used at its busiest in the last second. No strategy queues
 | Scenario | What changes | Why |
 |---|---|---|
 | spike | prefetch arrivals 12x | the incident in the post |
-| slow prefetch | prefetch backend takes 2 s | the injection test in the post |
+| slow prefetch | prefetch backend takes 0.8 s | the post's injection test; it used 2 s, but that exceeds our 1 s deadline and would fail prefetch under every strategy |
 | slow backend | every backend call takes 4x | lost capacity |
 
 A switch, "shed too hard", starts `levels` shedding at 10%, to show the post's second failure mode:
