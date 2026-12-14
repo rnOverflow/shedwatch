@@ -1,0 +1,959 @@
+{
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "phases": {
+  "normal": 10.0,
+  "stress": 30.0,
+  "recovery": 10.0
+ },
+ "runs": [
+  {
+   "strategy": "none",
+   "hard": false,
+   "scenario": "spike",
+   "seed": 1,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.026,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.02556818181818182,
+     "browse": 0.020847343644922665,
+     "prefetch": 0.021599556119213697,
+     "telemetry": 0.017410228509249184
+    },
+    "ok_per_s": 20.933333333333334,
+    "rejected_per_s": 0.0,
+    "play_p99": 0.988
+   }
+  },
+  {
+   "strategy": "limit",
+   "hard": false,
+   "scenario": "spike",
+   "seed": 1,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.009,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.38707386363636365,
+     "browse": 0.3597848016139879,
+     "prefetch": 0.38419467343056435,
+     "telemetry": 0.40369967355821545
+    },
+    "ok_per_s": 371.5,
+    "rejected_per_s": 596.7,
+    "play_p99": 0.076
+   }
+  },
+  {
+   "strategy": "play-first",
+   "hard": false,
+   "scenario": "spike",
+   "seed": 1,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.01,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.96875,
+     "browse": 0.2750504371217216,
+     "prefetch": 0.2819435637285986,
+     "telemetry": 0.2840043525571273
+    },
+    "ok_per_s": 304.93333333333334,
+    "rejected_per_s": 663.2666666666667,
+    "play_p99": 0.075
+   }
+  },
+  {
+   "strategy": "levels",
+   "hard": false,
+   "scenario": "spike",
+   "seed": 1,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.01,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 1.0,
+     "browse": 0.9825151311365165,
+     "prefetch": 0.20842580849714648,
+     "telemetry": 0.030467899891186073
+    },
+    "ok_per_s": 271.8666666666667,
+    "rejected_per_s": 696.3333333333334,
+    "play_p99": 0.075
+   }
+  },
+  {
+   "strategy": "levels",
+   "hard": true,
+   "scenario": "spike",
+   "seed": 1,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.01,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.044744318181818184,
+     "browse": 0.03429724277067922,
+     "prefetch": 0.03812618896639188,
+     "telemetry": 0.031556039173014146
+    },
+    "ok_per_s": 36.833333333333336,
+    "rejected_per_s": 931.3666666666667,
+    "play_p99": 0.078
+   }
+  },
+  {
+   "strategy": "none",
+   "hard": false,
+   "scenario": "slow-prefetch",
+   "seed": 1,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.007,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.019176136363636364,
+     "browse": 0.01546738399462004,
+     "prefetch": 0.009341429238673517,
+     "telemetry": 0.015233949945593036
+    },
+    "ok_per_s": 2.8,
+    "rejected_per_s": 0.0,
+    "play_p99": 0.864
+   }
+  },
+  {
+   "strategy": "limit",
+   "hard": false,
+   "scenario": "slow-prefetch",
+   "seed": 1,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.008,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.31107954545454547,
+     "browse": 0.3140551445864156,
+     "prefetch": 0.30733302195235873,
+     "telemetry": 0.3514689880304679
+    },
+    "ok_per_s": 62.86666666666667,
+    "rejected_per_s": 135.63333333333333,
+    "play_p99": 0.075
+   }
+  },
+  {
+   "strategy": "play-first",
+   "hard": false,
+   "scenario": "slow-prefetch",
+   "seed": 1,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.01,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.9602272727272727,
+     "browse": 0.21923335574983188,
+     "prefetch": 0.23166744511910323,
+     "telemetry": 0.2426550598476605
+    },
+    "ok_per_s": 79.9,
+    "rejected_per_s": 118.6,
+    "play_p99": 0.075
+   }
+  },
+  {
+   "strategy": "levels",
+   "hard": false,
+   "scenario": "slow-prefetch",
+   "seed": 1,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.018,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.9900568181818182,
+     "browse": 0.7612642905178211,
+     "prefetch": 0.18869687062120505,
+     "telemetry": 0.030467899891186073
+    },
+    "ok_per_s": 98.6,
+    "rejected_per_s": 99.9,
+    "play_p99": 0.076
+   }
+  },
+  {
+   "strategy": "levels",
+   "hard": true,
+   "scenario": "slow-prefetch",
+   "seed": 1,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.018,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.012073863636363636,
+     "browse": 0.014122394082044385,
+     "prefetch": 0.014479215319943952,
+     "telemetry": 0.015233949945593036
+    },
+    "ok_per_s": 2.7666666666666666,
+    "rejected_per_s": 195.73333333333332,
+    "play_p99": 0.074
+   }
+  },
+  {
+   "strategy": "none",
+   "hard": false,
+   "scenario": "slow-backend",
+   "seed": 1,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.008,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.030539772727272728,
+     "browse": 0.022864828513786146,
+     "prefetch": 0.027557216254086876,
+     "telemetry": 0.020674646354733407
+    },
+    "ok_per_s": 5.166666666666667,
+    "rejected_per_s": 0.0,
+    "play_p99": 0.981
+   }
+  },
+  {
+   "strategy": "limit",
+   "hard": false,
+   "scenario": "slow-backend",
+   "seed": 1,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.008,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.4715909090909091,
+     "browse": 0.48957632817753866,
+     "prefetch": 0.4666043904717422,
+     "telemetry": 0.4646354733405876
+    },
+    "ok_per_s": 93.93333333333334,
+    "rejected_per_s": 104.56666666666666,
+    "play_p99": 0.283
+   }
+  },
+  {
+   "strategy": "play-first",
+   "hard": false,
+   "scenario": "slow-backend",
+   "seed": 1,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.008,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.9318181818181818,
+     "browse": 0.21856086079354406,
+     "prefetch": 0.20457730032695,
+     "telemetry": 0.18715995647442873
+    },
+    "ok_per_s": 74.9,
+    "rejected_per_s": 123.6,
+    "play_p99": 0.283
+   }
+  },
+  {
+   "strategy": "levels",
+   "hard": false,
+   "scenario": "slow-backend",
+   "seed": 1,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.008,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.9623579545454546,
+     "browse": 0.5608607935440484,
+     "prefetch": 0.08080336291452592,
+     "telemetry": 0.011969532100108813
+    },
+    "ok_per_s": 79.1,
+    "rejected_per_s": 119.4,
+    "play_p99": 0.283
+   }
+  },
+  {
+   "strategy": "levels",
+   "hard": true,
+   "scenario": "slow-backend",
+   "seed": 1,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.017,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.01775568181818182,
+     "browse": 0.012777404169468728,
+     "prefetch": 0.008874357776739842,
+     "telemetry": 0.01088139281828074
+    },
+    "ok_per_s": 2.433333333333333,
+    "rejected_per_s": 196.06666666666666,
+    "play_p99": 0.281
+   }
+  },
+  {
+   "strategy": "none",
+   "hard": false,
+   "scenario": "spike",
+   "seed": 2,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.009,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.017298735861610112,
+     "browse": 0.020229265003371546,
+     "prefetch": 0.022290209790209792,
+     "telemetry": 0.015069967707212056
+    },
+    "ok_per_s": 21.033333333333335,
+    "rejected_per_s": 0.0,
+    "play_p99": 0.984
+   }
+  },
+  {
+   "strategy": "limit",
+   "hard": false,
+   "scenario": "spike",
+   "seed": 2,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.009,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.3685961410512309,
+     "browse": 0.3944706675657451,
+     "prefetch": 0.3820724729815639,
+     "telemetry": 0.36167922497308935
+    },
+    "ok_per_s": 369.7,
+    "rejected_per_s": 599.7333333333333,
+    "play_p99": 0.076
+   }
+  },
+  {
+   "strategy": "play-first",
+   "hard": false,
+   "scenario": "spike",
+   "seed": 2,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.01,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.9687292082501663,
+     "browse": 0.29871881321645316,
+     "prefetch": 0.2784885568976478,
+     "telemetry": 0.28094725511302476
+    },
+    "ok_per_s": 305.6333333333333,
+    "rejected_per_s": 663.8,
+    "play_p99": 0.075
+   }
+  },
+  {
+   "strategy": "levels",
+   "hard": false,
+   "scenario": "spike",
+   "seed": 2,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.01,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 1.0,
+     "browse": 0.9790964261631827,
+     "prefetch": 0.2044262555626192,
+     "telemetry": 0.04090419806243272
+    },
+    "ok_per_s": 271.26666666666665,
+    "rejected_per_s": 698.1666666666666,
+    "play_p99": 0.075
+   }
+  },
+  {
+   "strategy": "levels",
+   "hard": true,
+   "scenario": "spike",
+   "seed": 2,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.011,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.04125083166999335,
+     "browse": 0.03641267700606878,
+     "prefetch": 0.03782581055308328,
+     "telemetry": 0.04198062432723358
+    },
+    "ok_per_s": 36.9,
+    "rejected_per_s": 932.5333333333333,
+    "play_p99": 0.077
+   }
+  },
+  {
+   "strategy": "none",
+   "hard": false,
+   "scenario": "slow-prefetch",
+   "seed": 2,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.011,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.0166333998669328,
+     "browse": 0.020229265003371546,
+     "prefetch": 0.009332023575638507,
+     "telemetry": 0.013993541442411194
+    },
+    "ok_per_s": 2.9,
+    "rejected_per_s": 0.0,
+    "play_p99": 0.736
+   }
+  },
+  {
+   "strategy": "limit",
+   "hard": false,
+   "scenario": "slow-prefetch",
+   "seed": 2,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.014,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.33532934131736525,
+     "browse": 0.3385030343897505,
+     "prefetch": 0.3197445972495088,
+     "telemetry": 0.3326157158234661
+    },
+    "ok_per_s": 65.53333333333333,
+    "rejected_per_s": 132.83333333333334,
+    "play_p99": 0.076
+   }
+  },
+  {
+   "strategy": "play-first",
+   "hard": false,
+   "scenario": "slow-prefetch",
+   "seed": 2,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.008,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.9687292082501663,
+     "browse": 0.24409979770734996,
+     "prefetch": 0.23330058939096268,
+     "telemetry": 0.2604951560818084
+    },
+    "ok_per_s": 84.5,
+    "rejected_per_s": 113.86666666666666,
+    "play_p99": 0.075
+   }
+  },
+  {
+   "strategy": "levels",
+   "hard": false,
+   "scenario": "slow-prefetch",
+   "seed": 2,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.009,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.9900199600798403,
+     "browse": 0.7963587322993931,
+     "prefetch": 0.19400785854616895,
+     "telemetry": 0.017222820236813777
+    },
+    "ok_per_s": 102.66666666666667,
+    "rejected_per_s": 95.7,
+    "play_p99": 0.075
+   }
+  },
+  {
+   "strategy": "levels",
+   "hard": true,
+   "scenario": "slow-prefetch",
+   "seed": 2,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.008,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.021290751829673986,
+     "browse": 0.016183412002697236,
+     "prefetch": 0.016208251473477406,
+     "telemetry": 0.02045209903121636
+    },
+    "ok_per_s": 3.6,
+    "rejected_per_s": 194.76666666666668,
+    "play_p99": 0.076
+   }
+  },
+  {
+   "strategy": "none",
+   "hard": false,
+   "scenario": "slow-backend",
+   "seed": 2,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.008,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.027944111776447105,
+     "browse": 0.026972353337828724,
+     "prefetch": 0.029960707269155205,
+     "telemetry": 0.030139935414424113
+    },
+    "ok_per_s": 5.7,
+    "rejected_per_s": 0.0,
+    "play_p99": 0.991
+   }
+  },
+  {
+   "strategy": "limit",
+   "hard": false,
+   "scenario": "slow-backend",
+   "seed": 2,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.008,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.48835662009314706,
+     "browse": 0.4868509777478085,
+     "prefetch": 0.46414538310412573,
+     "telemetry": 0.49192680301399355
+    },
+    "ok_per_s": 95.26666666666667,
+    "rejected_per_s": 103.1,
+    "play_p99": 0.282
+   }
+  },
+  {
+   "strategy": "play-first",
+   "hard": false,
+   "scenario": "slow-backend",
+   "seed": 2,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.008,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.9341317365269461,
+     "browse": 0.20566419420094403,
+     "prefetch": 0.1949901768172888,
+     "telemetry": 0.20129171151776104
+    },
+    "ok_per_s": 76.43333333333334,
+    "rejected_per_s": 121.93333333333334,
+    "play_p99": 0.283
+   }
+  },
+  {
+   "strategy": "levels",
+   "hard": false,
+   "scenario": "slow-backend",
+   "seed": 2,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.008,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.9607451763140386,
+     "browse": 0.5488873904248146,
+     "prefetch": 0.07416502946954813,
+     "telemetry": 0.005382131324004306
+    },
+    "ok_per_s": 80.46666666666667,
+    "rejected_per_s": 117.9,
+    "play_p99": 0.283
+   }
+  },
+  {
+   "strategy": "levels",
+   "hard": true,
+   "scenario": "slow-backend",
+   "seed": 2,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.008,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.011310711909514305,
+     "browse": 0.016857720836142953,
+     "prefetch": 0.008840864440078585,
+     "telemetry": 0.010764262648008612
+    },
+    "ok_per_s": 2.3333333333333335,
+    "rejected_per_s": 196.03333333333333,
+    "play_p99": 0.282
+   }
+  },
+  {
+   "strategy": "none",
+   "hard": false,
+   "scenario": "spike",
+   "seed": 3,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.017,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.020394289598912305,
+     "browse": 0.025,
+     "prefetch": 0.021510027526543452,
+     "telemetry": 0.038702928870292884
+    },
+    "ok_per_s": 21.733333333333334,
+    "rejected_per_s": 0.0,
+    "play_p99": 0.991
+   }
+  },
+  {
+   "strategy": "limit",
+   "hard": false,
+   "scenario": "spike",
+   "seed": 3,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.01,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.3929299796057104,
+     "browse": 0.3881578947368421,
+     "prefetch": 0.37605190719622494,
+     "telemetry": 0.3817991631799163
+    },
+    "ok_per_s": 369.8666666666667,
+    "rejected_per_s": 609.3666666666667,
+    "play_p99": 0.075
+   }
+  },
+  {
+   "strategy": "play-first",
+   "hard": false,
+   "scenario": "spike",
+   "seed": 3,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.01,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.9762066621346023,
+     "browse": 0.28092105263157896,
+     "prefetch": 0.27793944160440426,
+     "telemetry": 0.27405857740585776
+    },
+    "ok_per_s": 306.43333333333334,
+    "rejected_per_s": 672.8,
+    "play_p99": 0.074
+   }
+  },
+  {
+   "strategy": "levels",
+   "hard": false,
+   "scenario": "spike",
+   "seed": 3,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.01,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 1.0,
+     "browse": 0.9703947368421053,
+     "prefetch": 0.20405033425088479,
+     "telemetry": 0.03138075313807531
+    },
+    "ok_per_s": 272.1666666666667,
+    "rejected_per_s": 707.0666666666667,
+    "play_p99": 0.075
+   }
+  },
+  {
+   "strategy": "levels",
+   "hard": true,
+   "scenario": "spike",
+   "seed": 3,
+   "valid": true,
+   "lag_p99": 0.007,
+   "lag_max": 0.022,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.046227056424201225,
+     "browse": 0.034868421052631576,
+     "prefetch": 0.03720015729453401,
+     "telemetry": 0.03765690376569038
+    },
+    "ok_per_s": 36.766666666666666,
+    "rejected_per_s": 942.4666666666667,
+    "play_p99": 0.077
+   }
+  },
+  {
+   "strategy": "none",
+   "hard": false,
+   "scenario": "slow-prefetch",
+   "seed": 3,
+   "valid": true,
+   "lag_p99": 0.006,
+   "lag_max": 0.02,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.012236573759347382,
+     "browse": 0.021710526315789475,
+     "prefetch": 0.009298000929800094,
+     "telemetry": 0.02510460251046025
+    },
+    "ok_per_s": 3.1666666666666665,
+    "rejected_per_s": 0.0,
+    "play_p99": 0.766
+   }
+  },
+  {
+   "strategy": "limit",
+   "hard": false,
+   "scenario": "slow-prefetch",
+   "seed": 3,
+   "valid": true,
+   "lag_p99": 0.006,
+   "lag_max": 0.045,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.31475186947654654,
+     "browse": 0.30394736842105263,
+     "prefetch": 0.3082287308228731,
+     "telemetry": 0.29707112970711297
+    },
+    "ok_per_s": 62.4,
+    "rejected_per_s": 140.86666666666667,
+    "play_p99": 0.075
+   }
+  },
+  {
+   "strategy": "play-first",
+   "hard": false,
+   "scenario": "slow-prefetch",
+   "seed": 3,
+   "valid": true,
+   "lag_p99": 0.006,
+   "lag_max": 0.027,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.9673691366417403,
+     "browse": 0.23092105263157894,
+     "prefetch": 0.22826592282659228,
+     "telemetry": 0.2217573221757322
+    },
+    "ok_per_s": 82.56666666666666,
+    "rejected_per_s": 120.7,
+    "play_p99": 0.075
+   }
+  },
+  {
+   "strategy": "levels",
+   "hard": false,
+   "scenario": "slow-prefetch",
+   "seed": 3,
+   "valid": true,
+   "lag_p99": 0.006,
+   "lag_max": 0.047,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.9952413324269205,
+     "browse": 0.7532894736842105,
+     "prefetch": 0.18549511854951187,
+     "telemetry": 0.043933054393305436
+    },
+    "ok_per_s": 101.66666666666667,
+    "rejected_per_s": 101.6,
+    "play_p99": 0.075
+   }
+  },
+  {
+   "strategy": "levels",
+   "hard": true,
+   "scenario": "slow-prefetch",
+   "seed": 3,
+   "valid": true,
+   "lag_p99": 0.006,
+   "lag_max": 0.024,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.013596193065941536,
+     "browse": 0.008552631578947369,
+     "prefetch": 0.014411901441190145,
+     "telemetry": 0.013598326359832637
+    },
+    "ok_per_s": 2.566666666666667,
+    "rejected_per_s": 200.7,
+    "play_p99": 0.07
+   }
+  },
+  {
+   "strategy": "none",
+   "hard": false,
+   "scenario": "slow-backend",
+   "seed": 3,
+   "valid": true,
+   "lag_p99": 0.006,
+   "lag_max": 0.02,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.020394289598912305,
+     "browse": 0.02631578947368421,
+     "prefetch": 0.023245002324500233,
+     "telemetry": 0.036610878661087864
+    },
+    "ok_per_s": 5.166666666666667,
+    "rejected_per_s": 0.0,
+    "play_p99": 0.978
+   }
+  },
+  {
+   "strategy": "limit",
+   "hard": false,
+   "scenario": "slow-backend",
+   "seed": 3,
+   "valid": true,
+   "lag_p99": 0.006,
+   "lag_max": 0.022,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.4785859959211421,
+     "browse": 0.46842105263157896,
+     "prefetch": 0.47047884704788473,
+     "telemetry": 0.4602510460251046
+    },
+    "ok_per_s": 95.6,
+    "rejected_per_s": 107.66666666666667,
+    "play_p99": 0.284
+   }
+  },
+  {
+   "strategy": "play-first",
+   "hard": false,
+   "scenario": "slow-backend",
+   "seed": 3,
+   "valid": true,
+   "lag_p99": 0.006,
+   "lag_max": 0.012,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.9360978925900748,
+     "browse": 0.20065789473684212,
+     "prefetch": 0.200371920037192,
+     "telemetry": 0.18410041841004185
+    },
+    "ok_per_s": 76.3,
+    "rejected_per_s": 126.96666666666667,
+    "play_p99": 0.282
+   }
+  },
+  {
+   "strategy": "levels",
+   "hard": false,
+   "scenario": "slow-backend",
+   "seed": 3,
+   "valid": true,
+   "lag_p99": 0.006,
+   "lag_max": 0.03,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.9619306594153637,
+     "browse": 0.5342105263157895,
+     "prefetch": 0.08368200836820083,
+     "telemetry": 0.015690376569037656
+    },
+    "ok_per_s": 80.73333333333333,
+    "rejected_per_s": 122.53333333333333,
+    "play_p99": 0.283
+   }
+  },
+  {
+   "strategy": "levels",
+   "hard": true,
+   "scenario": "slow-backend",
+   "seed": 3,
+   "valid": true,
+   "lag_p99": 0.006,
+   "lag_max": 0.014,
+   "error": null,
+   "stress": {
+    "success": {
+     "play": 0.01699524133242692,
+     "browse": 0.015131578947368421,
+     "prefetch": 0.01301720130172013,
+     "telemetry": 0.012552301255230125
+    },
+    "ok_per_s": 2.933333333333333,
+    "rejected_per_s": 200.33333333333334,
+    "play_p99": 0.28
+   }
+  }
+ ]
+}
