@@ -57,3 +57,16 @@ def test_unknown_names_raise():
         admit("random", "play", state())
     with pytest.raises(ValueError):
         admit("none", "search", state())
+
+
+@pytest.mark.parametrize("in_use, rejected", [
+    (11, set()),
+    (12, {"telemetry"}),
+    (13, {"telemetry"}),
+    (14, {"telemetry", "prefetch"}),
+    (16, {"telemetry", "prefetch"}),
+    (17, {"telemetry", "prefetch", "browse"}),
+])
+def test_levels_threshold_boundaries(in_use, rejected):
+    got = decisions("levels", state(in_use=in_use))
+    assert {kind for kind, decision in got.items() if decision == "reject"} == rejected
