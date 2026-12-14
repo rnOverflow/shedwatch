@@ -6,7 +6,7 @@ import pytest
 
 from shedwatch import main, traffic
 from shedwatch.config import KINDS
-from shedwatch.live import Live
+from shedwatch.live import LagWindow, Live
 from shedwatch.metrics import Metrics
 
 FIGURES = ("ok_per_s", "rejected_per_s", "play_p99")
@@ -44,6 +44,7 @@ def assert_no_figures(state):
 async def test_unknown_value_is_422_and_changes_nothing(client):
     before, run = await snapshot(client), main.live._run
     for body in ({"strategy": "fifo"}, {"scenario": "flood"}, {"hard": "maybe"},
+                 {"hard": "yes"}, {"hard": 1},
                  {"strategy": "levels", "scenario": "flood"}, {"stratgy": "levels"}):
         assert (await client.post("/control", json=body)).status_code == 422, body
     after = await snapshot(client)
@@ -129,6 +130,44 @@ async def test_lagging_generator_is_not_valid_until_reset(client):
     assert_no_figures(await snapshot(client))
     await client.post("/reset")
     assert (await snapshot(client))["valid"]
+
+
+def send(lags, second, lag, count=200):
+    for _ in range(count):
+        lags.record(second, lag)
+
+
+def test_stall_in_a_long_run_is_invalid_while_it_is_on_the_chart():
+    lags = LagWindow()
+    for second in range(600):
+        send(lags, second, 0.001)
+    assert lags.on_time(540)
+    send(lags, 600, 1.0)
+    assert not lags.on_time(541)
+    for second in range(601, 660):
+        send(lags, second, 0.001)
+    assert not lags.on_time(600)  # the stalled second is the oldest one shown
+    assert lags.on_time(601)
+
+
+def test_hiccup_in_a_new_run_is_allowed_but_a_stall_is_not_diluted_away():
+    lags = LagWindow()
+    send(lags, 0, 0.001, count=100)
+    send(lags, 0, 0.2, count=20)  # 100 ms or so of traffic
+    assert lags.on_time(0)
+    send(lags, 1, 0.3, count=60)
+    assert not lags.on_time(0)
+    for second in range(2, 60):
+        send(lags, second, 0.001)
+    assert not lags.on_time(0)  # under 1% of the samples by now, but still on the chart
+
+
+async def test_snapshot_right_after_a_long_stall(client):
+    await asyncio.sleep(0.3)
+    time.sleep(3.5)  # the loop stalls, and the dashboard asks before the generator wakes
+    assert main.live.snapshot()["series"] == []
+    await asyncio.sleep(0.1)
+    assert_no_figures(await snapshot(client))
 
 
 async def test_page_served(client):

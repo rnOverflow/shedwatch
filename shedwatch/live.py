@@ -2,6 +2,7 @@
 
 import asyncio
 import math
+from collections import Counter
 
 from shedwatch.metrics import Metrics
 from shedwatch.runner import MAX_LAG, SETTLE
@@ -11,6 +12,34 @@ from shedwatch.traffic import Generator
 SEED = 1
 SHOWN = 60  # one-second points on the chart
 TILE_SECONDS = 3  # the tiles average this many of the latest points
+MIN_SAMPLES = 2000  # about 10 s of normal traffic, so one hiccup does not invalidate a new run
+
+
+class LagWindow:
+    """The runner's p99 lag rule, applied to the seconds on the chart, not to the whole run."""
+
+    def __init__(self):
+        self._sent: Counter[int] = Counter()  # by second of traffic
+        self._late: Counter[int] = Counter()  # sent more than MAX_LAG behind schedule
+        self._bad: int | None = None  # latest late second of a window that failed
+
+    def record(self, second: int, lag: float) -> None:
+        self._sent[second] += 1
+        if lag > MAX_LAG:
+            self._late[second] += 1
+
+    def on_time(self, first: int) -> bool:
+        """Judge the seconds from `first`, the oldest one shown, to now.
+
+        A failure holds until the last late second is older than `first`: more on-time samples
+        must not make a stall that is still on the chart pass.
+        """
+        sent = sum(n for second, n in self._sent.items() if second >= first)
+        late = [second for second in self._late if second >= first]
+        # More than 1% late is the same as p99 above MAX_LAG.
+        if sum(self._late[second] for second in late) > max(sent, MIN_SAMPLES) // 100:
+            self._bad = max(late)
+        return self._bad is None or self._bad < first
 
 
 class _Run:
@@ -18,7 +47,7 @@ class _Run:
 
     def __init__(self, strategy: str, hard: bool, live: "Live"):
         self._live = live
-        self._lagged = False
+        self._lags = LagWindow()
         self._scenarios: dict[int, str] = {}  # by second of traffic
         self.service = Service(strategy, hard, on_done=self._done)
         self.generator = Generator(self._submit)
@@ -36,13 +65,11 @@ class _Run:
         return (self.task.exception() if crashed else None) or self.service.error
 
     def on_time(self) -> bool:
-        """False for good once the generator's p99 lag has been too high: the run is not valid."""
-        self._lagged = self._lagged or self.generator.lag_p99() > MAX_LAG
-        return not self._lagged
+        """False while the chart would show seconds the generator was too far behind in."""
+        return self._lags.on_time(max(0, self._end() - SHOWN))
 
     def figures(self) -> dict:
-        now = asyncio.get_running_loop().time()
-        end = math.floor(now - self.metrics.t0 - SETTLE)  # seconds before this one are settled
+        end = self._end()
         series = [{"t": k, "scenario": self._scenarios[k],
                    "success": self.metrics.window(k, k + 1)["success"]}
                   for k in range(max(0, end - SHOWN), end)]
@@ -52,12 +79,23 @@ class _Run:
         del recent["success"]
         return {"series": series, **recent}
 
+    def _end(self) -> int:
+        """The second after the last one to show.
+
+        It is settled, and the generator has planned a later second, so it has sent all of it. After a
+        stall the clock alone would run ahead of the generator.
+        """
+        settled = math.floor(asyncio.get_running_loop().time() - self.metrics.t0 - SETTLE)
+        return max(0, min(settled, len(self._scenarios) - 1))
+
     def _scenario_at(self, second: int) -> str:
         self.on_time()  # also checked here, so a lag counts when no dashboard is open
         self._scenarios[second] = self._live.scenario
         return self._live.scenario
 
     def _submit(self, request: Request) -> None:
+        lag = asyncio.get_running_loop().time() - request.arrival
+        self._lags.record(math.floor(request.arrival - self.metrics.t0), lag)
         self.metrics.arrived(request.kind, request.arrival)
         self.service.submit(request)
 

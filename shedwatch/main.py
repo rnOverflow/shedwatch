@@ -9,7 +9,7 @@ from typing import Literal
 import anyio
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, StreamingResponse
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, StrictBool
 
 from shedwatch.config import SCENARIOS, STRATEGIES
 from shedwatch.live import Live
@@ -36,7 +36,7 @@ class Control(BaseModel):
 
     strategy: Literal[STRATEGIES] | None = None
     scenario: Literal[SCENARIOS] | None = None
-    hard: bool | None = None
+    hard: StrictBool | None = None
 
 
 @app.get("/")
