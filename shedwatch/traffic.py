@@ -93,5 +93,9 @@ class Generator:
                 return ms / 1000
         return 0.0
 
+    def lag_max(self) -> float:
+        """Largest dispatch lag of the run, in seconds."""
+        return max(self._lags, default=0) / 1000
+
     def _record_lag(self, lag: float) -> None:
         self._lags[math.ceil(lag * 1000)] += 1

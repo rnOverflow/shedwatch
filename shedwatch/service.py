@@ -27,6 +27,7 @@ class Service:
         self.strategy = strategy
         self.hard = hard
         self.in_use = 0
+        self.error: BaseException | None = None  # the first one raised by a service task
         self._on_done = on_done
         self._queue: deque[Request] = deque()
         self._tasks: set[asyncio.Task] = set()
@@ -68,7 +69,12 @@ class Service:
             self._play_in_use += 1
         task = asyncio.create_task(self._serve(request))
         self._tasks.add(task)
-        task.add_done_callback(self._tasks.discard)
+        task.add_done_callback(self._finished)
+
+    def _finished(self, task: asyncio.Task) -> None:
+        self._tasks.discard(task)
+        if not task.cancelled() and task.exception():
+            self.error = self.error or task.exception()
 
     async def _serve(self, request: Request) -> None:
         await asyncio.sleep(request.work)
