@@ -1,5 +1,6 @@
 # Shedwatch results
 
+- The service, its capacity and its delays are simulated, and play-first and levels favour play by rule.
 - Seeds: 1, 2, 3. Runs done: 45 of 45.
 - Each run: 10 s normal, 30 s stress, 10 s recovery.
 - All figures are for the stress phase only, counted by when each request arrived.

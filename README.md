@@ -46,6 +46,9 @@ Needs [uv](https://docs.astral.sh/uv/). No API key, no database.
 | `make test` | Test suite |
 | `make report` | The full measurement, about 40 minutes. **Overwrites `results.md` and `results.json`** after every run, so stopping it early leaves partial files |
 
+In a demo, switching from `none` + spike back to normal keeps a large backlog, and the chart stays
+near 0% for minutes. Press **Reset**.
+
 ## What is simulated
 
 - A request holds one of **20 slots** while it waits on a simulated backend: 30 to 70 ms, seeded.
@@ -63,8 +66,8 @@ Needs [uv](https://docs.astral.sh/uv/). No API key, no database.
 
 ### Four strategies
 
-Only `none` queues. The others run a request at once or reject it, and all reject when 20 slots are
-busy.
+Only `none` queues. The other three run a request at once or reject it, and each of those three
+rejects when all 20 slots are busy.
 
 | Strategy | Rule |
 |---|---|
@@ -77,6 +80,10 @@ For `levels`, utilisation is the larger of two shares: slots in use, and request
 second that took over 200 ms. It is a simplified stand-in for the post's CPU and latency signals.
 
 A switch, **shed too hard** (`levels (too hard)` below), sets every threshold, play's included, to 10%.
+
+In these runs `levels` in effect sheds on slot use; the latency share decided outcomes only in
+`levels (too hard)`. That share also measures how slow the backend is, not how overloaded the service
+is.
 
 ### Three stress scenarios
 
@@ -164,7 +171,10 @@ them away leaves room for many short requests.
 
 - `play-first` and `levels` favour play because that is their rule. The measurement is of what it costs
   and how it holds up in each scenario.
-- `levels (too hard)` collapses (2 to 37 ok/s) because 10% of 20 slots is 2 slots. It **imitates** the
+- `levels (too hard)` collapses (2 to 37 ok/s) by construction. In the spike, the cause is slot use:
+  10% of 20 slots is 2 slots. In the slow backend and slow prefetch, the latency share passes 10%
+  whatever the load, because the backend itself takes over 200 ms for some calls. While it is at 10%
+  or more, every request is rejected, play included, even with all slots free. It **imitates** the
   post's second failure mode, throughput falling because too much is rejected. It did not find it.
 - `none` collapses because late requests still use slots, which is how the simulation is built.
 - Play p99 is near 75 ms (283 ms with the slow backend) for every strategy that does not queue: it is
@@ -192,10 +202,15 @@ The figures under "What Netflix did" are theirs, measured on their systems. The 
 toy model with its own settings. They do not confirm or reproduce Netflix's figures, even where a
 number looks similar.
 
+`play-first` is this project's approximation, not Netflix's limiter. Netflix's partitioned concurrency
+limiter guarantees user-initiated requests their share of a soft limit. Here the 20 slots are hard
+capacity, and the reservation for play is guessed from the play admitted over the last second. Do not
+compare its 93% to 97% play success with Netflix's "above 99.4%".
+
 | Part | Origin |
 |---|---|
-| The problem, prioritised limiting, the four priority levels, the two failure modes | Netflix's post |
-| The simulation, the side-by-side comparison, the dashboard | This project |
+| The problem, the idea of prioritised limiting, the four priority levels, the two failure modes | Netflix's post |
+| The `play-first` and `levels` rules as coded here, the simulation, the side-by-side comparison, the dashboard | This project |
 
 This is an independent learning project. It is not affiliated with Netflix and does not use or
 measure their systems.

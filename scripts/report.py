@@ -38,6 +38,8 @@ def render(runs: list[dict], seeds, normal: float, stress: float, recovery: floa
     lines = [
         "# Shedwatch results",
         "",
+        "- The service, its capacity and its delays are simulated, and play-first and levels "
+        "favour play by rule.",
         f"- Seeds: {', '.join(map(str, seeds))}. Runs done: {len(runs)} of {total}.",
         f"- Each run: {normal:g} s normal, {stress:g} s stress, {recovery:g} s recovery.",
         "- All figures are for the stress phase only, counted by when each request arrived.",
