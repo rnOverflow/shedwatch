@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shedwatch</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: dark;
+    --page: #101112; --surface: #191919; --line: #2e2f31;
+    --text: #efefef; --muted: #9c9c9c;
+    --play: #338ced; --browse: #e76624; --prefetch: #00a888; --telemetry: #d28e05;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; height: 100vh; min-height: 600px; padding: 16px 20px;
+    display: flex; flex-direction: column; gap: 12px;
+    background: var(--page); color: var(--text);
+    font: 14px/1.4 system-ui, -apple-system, sans-serif;
+  }
+  h1 { margin: 0; font-size: 20px; }
+  h1 span { margin-left: 10px; font-size: 14px; font-weight: 400; color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+  .group { display: flex; align-items: center; gap: 6px; }
+  .group > b { margin-right: 4px; font-weight: 400; color: var(--muted); }
+  button {
+    font: inherit; color: var(--text); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 6px; padding: 7px 14px; cursor: pointer;
+  }
+  button:hover { border-color: var(--muted); }
+  button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--page); font-weight: 600; }
+  label.off { opacity: .4; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+  .chart { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 12px 16px; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; }
+  .head h2 { margin: 0; font-size: 15px; font-weight: 600; }
+  .legend { display: flex; flex-wrap: wrap; gap: 28px; }
+  .legend div { display: flex; align-items: center; gap: 8px; }
+  .legend i { width: 20px; height: 3px; border-radius: 2px; }
+  .legend .play i { height: 7px; }
+  .legend strong { min-width: 3.4em; font-size: 24px; font-variant-numeric: tabular-nums; }
+  .legend .play { font-weight: 700; }
+  .legend .play strong { font-size: 32px; }
+  .plot { position: relative; flex: 1; min-height: 0; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #banner {
+    position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%);
+    width: min(640px, 90%); padding: 16px 20px; border-radius: 8px;
+    background: var(--page); border: 2px solid #eb6263; font-size: 16px; text-align: center;
+    overflow-wrap: anywhere;
+  }
+  #banner.warn { border-color: #d28e05; }
+  #tip {
+    position: absolute; pointer-events: none; padding: 8px 10px; border-radius: 6px;
+    background: var(--page); border: 1px solid var(--line); white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  #tip i { display: inline-block; width: 12px; height: 3px; margin-right: 6px; vertical-align: middle; }
+  [hidden] { display: none; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .tile { padding: 10px 16px; }
+  .tile b { display: block; font-weight: 400; color: var(--muted); }
+  .tile strong { font-size: 34px; font-variant-numeric: tabular-nums; }
+  .tile small { margin-left: 8px; color: var(--muted); }
+</style>
+</head>
+<body>
+<h1>Shedwatch<span>an overloaded service (simulated): 20 worker slots, 1 s deadline</span></h1>
+
+<div class="controls">
+  <div class="group" data-name="strategy"><b>strategy</b>
+    <button value="none">none</button><button value="limit">limit</button>
+    <button value="play-first">play-first</button><button value="levels">levels</button>
+  </div>
+  <label class="group" id="hardLabel"><input type="checkbox" id="hard">shed too hard (levels only)</label>
+  <div class="group" data-name="scenario"><b>scenario</b>
+    <button value="normal">normal</button><button value="spike">spike</button>
+    <button value="slow-prefetch">slow prefetch</button><button value="slow-backend">slow backend</button>
+  </div>
+  <button id="reset">Reset</button>
+</div>
+
+<div class="panel chart">
+  <div class="head">
+    <h2>Success rate by request type, last 60 s</h2>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div class="plot">
+    <canvas id="canvas" role="img" aria-label="Success rate by request type over the last 60 seconds"></canvas>
+    <div id="tip" hidden></div>
+    <div id="banner" role="alert" hidden></div>
+  </div>
+</div>
+
+<div class="tiles">
+  <div class="panel tile"><b>Successful requests / s</b><strong id="ok">–</strong></div>
+  <div class="panel tile"><b>Rejected / s</b><strong id="rejected">–</strong></div>
+  <div class="panel tile"><b>Play p99 latency</b><strong id="p99">–</strong><small>successful plays only</small></div>
+</div>
+
+<script>
+"use strict";
+const KINDS = ["play", "browse", "prefetch", "telemetry"];
+const PAD = { left: 46, right: 14, top: 26, bottom: 24 };
+const SPAN = 59;  // seconds between the first and last of 60 points
+const $ = id => document.getElementById(id);
+const css = name => getComputedStyle(document.documentElement).getPropertyValue("--" + name).trim();
+const percent = v => v == null ? "–" : Math.floor(v * 100) + "%";  // rounded down, so 99.6% is not 100%
+const canvas = $("canvas"), ctx = canvas.getContext("2d");
+let series = [], hover = null;
+
+$("legend").innerHTML = KINDS.map(kind =>
+  `<div class="${kind}"><i style="background:var(--${kind})"></i>${kind}<strong id="v-${kind}">–</strong></div>`).join("");
+
+function post(path, body) {
+  return fetch(path, { method: "POST", headers: { "Content-Type": "application/json" },
+                       body: body && JSON.stringify(body) });
+}
+for (const group of document.querySelectorAll("[data-name]"))
+  for (const button of group.querySelectorAll("button"))
+    button.onclick = () => post("/control", { [group.dataset.name]: button.value });
+$("hard").onchange = event => post("/control", { hard: event.target.checked });
+$("reset").onclick = () => post("/reset");
+
+function banner(text, warn) {
+  $("banner").hidden = !text;
+  $("banner").textContent = text || "";
+  $("banner").className = warn ? "warn" : "";
+}
+
+function figures(state) {
+  series = state.series;
+  const last = series.at(-1);
+  for (const kind of KINDS) $("v-" + kind).textContent = percent(last && last.success[kind]);
+  $("ok").textContent = state.ok_per_s == null ? "–" : Math.round(state.ok_per_s);
+  $("rejected").textContent = state.rejected_per_s == null ? "–" : Math.round(state.rejected_per_s);
+  $("p99").textContent = state.play_p99 == null ? "–" : Math.round(state.play_p99 * 1000) + " ms";
+  draw();
+}
+
+function show(state) {
+  for (const group of document.querySelectorAll("[data-name]"))
+    for (const button of group.querySelectorAll("button"))
+      button.setAttribute("aria-pressed", button.value === state[group.dataset.name]);
+  $("hard").checked = state.hard;
+  $("hard").disabled = state.strategy !== "levels";
+  $("hardLabel").classList.toggle("off", state.strategy !== "levels");
+  if (state.error) banner("Error: " + state.error + ". No figures. Press Reset.");
+  else if (!state.valid) banner("Run not valid: the load generator fell behind. No figures. Press Reset.", true);
+  else banner("");
+  figures(state);
+}
+
+const xOf = (t, width) => PAD.left + (t - (series.at(-1).t - SPAN)) / SPAN * (width - PAD.left - PAD.right);
+const yOf = (v, height) => PAD.top + (1 - v) * (height - PAD.top - PAD.bottom);
+
+function draw() {
+  const width = canvas.clientWidth, height = canvas.clientHeight, ratio = devicePixelRatio || 1;
+  canvas.width = width * ratio;
+  canvas.height = height * ratio;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.font = "12px system-ui, sans-serif";
+  ctx.textBaseline = "middle";
+  const right = width - PAD.right, bottom = height - PAD.bottom;
+
+  if (series.length) scenarios(width, height);
+
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = css("line");
+  ctx.fillStyle = css("muted");
+  ctx.textAlign = "right";
+  for (const v of [0, .25, .5, .75, 1]) {
+    ctx.beginPath(); ctx.moveTo(PAD.left, yOf(v, height)); ctx.lineTo(right, yOf(v, height)); ctx.stroke();
+    ctx.fillText(v * 100 + "%", PAD.left - 8, yOf(v, height));
+  }
+  ctx.textAlign = "center";
+  for (const ago of [60, 45, 30, 15, 0]) {
+    const x = PAD.left + (1 - ago / 60) * (right - PAD.left);
+    ctx.textAlign = ago === 60 ? "left" : ago === 0 ? "right" : "center";
+    ctx.fillText(ago ? `-${ago} s` : "latest", x, bottom + 14);
+  }
+
+  ctx.lineJoin = ctx.lineCap = "round";
+  for (const kind of [...KINDS].reverse()) {  // play last, on top
+    ctx.strokeStyle = ctx.fillStyle = css(kind);
+    ctx.lineWidth = kind === "play" ? 6 : 2;
+    ctx.beginPath();
+    series.forEach((point, i) => {
+      const v = point.success[kind];
+      if (v == null) return;  // no arrivals: a gap, not 0 or 100
+      const x = xOf(point.t, width), y = yOf(v, height);
+      if (i && series[i - 1].success[kind] != null) ctx.lineTo(x, y);
+      else { ctx.moveTo(x, y); ctx.lineTo(x + .1, y); }
+    });
+    ctx.stroke();
+  }
+  tooltip(width, height);
+}
+
+// Where the scenario changed: a dashed line with its name, and shading while it is not normal.
+function scenarios(width, height) {
+  const step = (width - PAD.left - PAD.right) / SPAN;
+  const starts = series.filter((p, i) => i === 0 ? p.scenario !== "normal" : p.scenario !== series[i - 1].scenario);
+  starts.forEach((point, i) => {
+    const x = Math.max(PAD.left, xOf(point.t, width) - step / 2);
+    const end = i + 1 < starts.length ? xOf(starts[i + 1].t, width) - step / 2 : width - PAD.right;
+    if (point.scenario !== "normal") {
+      ctx.fillStyle = "rgba(235, 98, 99, .10)";
+      ctx.fillRect(x, PAD.top, end - x, height - PAD.top - PAD.bottom);
+    }
+    ctx.strokeStyle = css("muted");
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(x, 4); ctx.lineTo(x, height - PAD.bottom); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = css("text");
+    const name = point.scenario.replace("-", " "), fits = x + 6 + ctx.measureText(name).width < width;
+    ctx.textAlign = fits ? "left" : "right";
+    ctx.fillText(name, fits ? x + 6 : x - 6, 12);
+  });
+}
+
+function tooltip(width, height) {
+  const tip = $("tip");
+  const near = hover != null && series.length &&
+    series.reduce((a, b) => Math.abs(xOf(b.t, width) - hover) < Math.abs(xOf(a.t, width) - hover) ? b : a);
+  tip.hidden = !near || Math.abs(xOf(near.t, width) - hover) > 20;
+  if (tip.hidden) return;
+  const x = xOf(near.t, width);
+  ctx.strokeStyle = css("muted");
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x, PAD.top); ctx.lineTo(x, height - PAD.bottom); ctx.stroke();
+  tip.innerHTML = `${series.at(-1).t - near.t} s before latest<br>` + KINDS.map(kind =>
+    `<i style="background:var(--${kind})"></i>${kind} ${percent(near.success[kind])}`).join("<br>");
+  tip.style.top = PAD.top + "px";
+  tip.style.left = (x + 12 + tip.offsetWidth < width ? x + 12 : x - 12 - tip.offsetWidth) + "px";
+}
+
+canvas.onmousemove = event => { hover = event.offsetX; draw(); };
+canvas.onmouseleave = () => { hover = null; draw(); };
+new ResizeObserver(draw).observe(canvas);
+
+const events = new EventSource("/events");
+events.onmessage = event => show(JSON.parse(event.data));
+events.onerror = () => {  // old figures must not pass for current ones
+  banner("Connection to the server lost. No figures.");
+  figures({ series: [], ok_per_s: null, rejected_per_s: null, play_p99: null });
+};
+</script>
+</body>
+</html>
